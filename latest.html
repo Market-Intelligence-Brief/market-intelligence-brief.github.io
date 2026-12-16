@@ -1,5 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="market-report-id" content="hourly-20261216-1135"><title>Market dashboard · 2026-12-16</title>
+<html lang="en"><head><script id="site-analytics">
+(function () {
+    'use strict';
+    if (window.top !== window.self) return;
+
+    const choice = new URLSearchParams(window.location.search).get('analytics');
+    const key = 'mib.analytics.optout';
+    let optedOut = false;
+    try {
+        if (choice === 'off') window.localStorage.setItem(key, '1');
+        if (choice === 'on') window.localStorage.removeItem(key);
+        optedOut = window.localStorage.getItem(key) === '1';
+    } catch (_) {
+        // A browser that blocks storage can still opt out for this page.
+    }
+    if (choice === 'off' || optedOut) return;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KTNGCZ2S';
+    document.head.appendChild(tag);
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="market-report-id" content="hourly-20261216-1135"><title>Market dashboard · 2026-12-16</title>
 <style>
 :root{color-scheme:light;--ink:#17253b;--muted:#5f6c80;--line:#dce3ec;--accent:#185a8d}*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1120px;margin:32px auto;background:white;padding:40px;border-radius:14px}header{border-bottom:3px solid var(--accent);padding-bottom:20px}h1{font-size:32px;line-height:1.2;margin:8px 0}h2{font-size:21px;margin:0 0 14px}section{padding:26px 0;border-bottom:1px solid var(--line)}.eyebrow,.meta{color:var(--muted)}.decision{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:#f1f5fa;padding:16px;border-radius:8px}.label{display:block;color:var(--muted);font-size:13px}.value{font-weight:700;font-size:20px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#f1f5fa}a{color:var(--accent)}.risks{display:grid;grid-template-columns:1fr 1fr;gap:20px}footer{color:var(--muted);font-size:13px;padding-top:20px}@media(max-width:640px){main{margin:0;padding:20px;border-radius:0}h1{font-size:26px}.decision,.risks{grid-template-columns:1fr}section{padding:22px 0}}@media print{body{background:white}main{margin:0;padding:0}a{color:inherit}section{break-inside:avoid}.scroll{overflow:visible}}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.pillar{border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}.pillar-top{display:flex;justify-content:space-between;gap:12px;align-items:start}h3{font-size:18px;margin:0 0 10px}h4{margin-bottom:10px}.badge{font-size:12px;padding:4px 8px;border-radius:20px;background:#edf1f7}.adverse{background:#fee9e7;color:#922d2a}.supportive{background:#e0f4e9;color:#17603d}.chain{list-style:none;padding:0;display:grid;gap:8px;counter-reset:step}.chain li{background:#f1f5fa;border-left:3px solid var(--accent);padding:9px 12px;counter-increment:step}.chain li:before{content:counter(step) ". ";font-weight:700}.meta{font-size:13px}summary{cursor:pointer;color:var(--accent);font-weight:600}a,td{overflow-wrap:anywhere}@media(max-width:760px){.grid{grid-template-columns:1fr}.pillar{padding:16px}}.chain-inline{font-size:14px;font-weight:600;color:var(--accent);line-height:1.65}.pillar p{margin:10px 0}h4{font-size:13px;margin:12px 0 4px}.pillar-detail>summary{list-style:none;cursor:pointer;align-items:center}.pillar-detail>summary::-webkit-details-marker{display:none}.pillar-detail>summary h3{margin:0}.pillar-detail>summary:after{content:"+";font-size:20px;color:var(--muted)}.pillar-detail[open]>summary:after{content:"−"}.pillar-detail[open]>summary{margin-bottom:14px}.memory-trend{margin-top:16px;padding:14px 16px;background:#e2edf8;border:1px solid #bfd3e8;border-left:4px solid var(--accent);border-radius:8px}.memory-trend h4{font-size:16px;margin:0 0 8px}.memory-trend p{margin:8px 0}

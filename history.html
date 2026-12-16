@@ -1,5 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><script id="site-analytics">
+(function () {
+    'use strict';
+    if (window.top !== window.self) return;
+
+    const choice = new URLSearchParams(window.location.search).get('analytics');
+    const key = 'mib.analytics.optout';
+    let optedOut = false;
+    try {
+        if (choice === 'off') window.localStorage.setItem(key, '1');
+        if (choice === 'on') window.localStorage.removeItem(key);
+        optedOut = window.localStorage.getItem(key) === '1';
+    } catch (_) {
+        // A browser that blocks storage can still opt out for this page.
+    }
+    if (choice === 'off' || optedOut) return;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KTNGCZ2S';
+    document.head.appendChild(tag);
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market Outlook History</title>
 <style>
 :root{font-family:system-ui,sans-serif;color:#17253b;background:#fff}*{box-sizing:border-box}body{margin:0;padding:20px}h1{font-size:24px;margin:0 0 6px}p{color:#526174}button{padding:8px 12px;border:1px solid #cad5e2;border-radius:7px;background:#fff;cursor:pointer;color:#185a8d}button[aria-pressed=true]{background:#185a8d;color:white}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}#charts{display:grid;gap:12px}section{border:1px solid #dce3ec;border-radius:10px;padding:12px;min-width:0}h2{font-size:15px;margin:0 0 10px}svg{display:block;width:100%;height:auto;overflow:visible}#detail{background:#f2f6fb;border-radius:8px;padding:12px;margin-top:12px;min-height:70px}small{color:#526174}#detail strong{color:#17253b}@media(min-width:700px){body{padding:28px}}@media(max-width:500px){h1{font-size:21px}}
