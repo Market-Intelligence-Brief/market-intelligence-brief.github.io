@@ -57,6 +57,8 @@ We emphasize traceable evidence, causal reasoning, competing scenarios, and tran
 
 **Website:** https://market-intelligence-brief.github.io/
 
+**X (Twitter):** [@MktIntelBrief](https://x.com/MktIntelBrief)
+
 **Contact:** [mktintelbrief@gmail.com](mailto:mktintelbrief@gmail.com)
 
 ---
