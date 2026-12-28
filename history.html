@@ -70,8 +70,8 @@ function show(t){
   const outlook=before(history,t),lastClose=before(closes,t),lastIntra=before(snapshots,t);
   // Do not treat a previous day's non-closing quote as the next day's close.
   const quote=lastIntra&&etDay(time(lastIntra))===etDay(t)&&(!lastClose||time(lastIntra)>time(lastClose))?lastIntra:lastClose;
-  const body=document.createElement('div');body.textContent=outlook?outlook.direction+' · '+names[outlook.confidence]+' confidence · '+outlook.type.replaceAll('_',' ')+' (as of '+formatTime(time(outlook))+')':'No earlier outlook available.';el.append(body);
-  const price=document.createElement('div');price.textContent=quote?'SPX '+quote.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+(quote.kind==='intraday'?'intraday snapshot at ':time(quote)===t?'close at ':'last close at ')+formatTime(time(quote)):'SPX: no verified cash-index observation available at this timestamp.' ;el.append(price);
+  const body=document.createElement('div');body.textContent=outlook?outlook.direction+' · '+names[outlook.confidence]+' confidence · '+outlook.type.replaceAll('_',' ')+(time(outlook)===t?'':' · earlier outlook'):'No earlier outlook available.';if(outlook&&time(outlook)!==t)body.title=formatTime(time(outlook));el.append(body);
+  const price=document.createElement('div');price.textContent=quote?'SPX '+quote.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+(quote.kind==='intraday'?(time(quote)===t?'intraday snapshot':'last intraday snapshot'):time(quote)===t?'close':'last close'):'SPX: no verified cash-index observation available at this timestamp.';if(quote&&time(quote)!==t)price.title=formatTime(time(quote));el.append(price);
   for(const svg of svgs){svg.querySelectorAll('.crosshair').forEach(n=>n.remove());if(svg.style.display!=='none')node(svg,'line',{class:'crosshair',x1:projectX(t),x2:projectX(t),y1:top,y2:bottom,stroke:'#8c9bb0','stroke-dasharray':'3 3','stroke-width':1.5});}
   resizeFrame();
 }
