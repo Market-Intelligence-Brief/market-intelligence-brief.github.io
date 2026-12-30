@@ -27,12 +27,12 @@
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market Outlook History</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#17253b;background:#fff}*{box-sizing:border-box}body{margin:0;padding:20px}p{color:#526174;margin:0 0 10px}button{padding:8px 12px;border:1px solid #cad5e2;border-radius:7px;background:#fff;cursor:pointer;color:#185a8d}button[aria-pressed=true]{background:#185a8d;color:white}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#charts{display:grid;gap:12px}section{border:1px solid #dce3ec;border-radius:10px;padding:12px;min-width:0}h2{font-size:15px;margin:0 0 8px}svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}svg circle:focus{outline:none;stroke:#17253b;stroke-width:3}#detail{background:#f2f6fb;border-radius:8px;padding:12px;margin-top:12px;min-height:70px}small{color:#526174}#detail strong{color:#17253b}.status{font-size:13px;color:#526174;margin-bottom:0}.swatch{display:inline-block;width:12px;height:3px;background:#6747ad;margin-right:6px;vertical-align:middle}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#526174;margin-top:6px}.swatch.intraday{background:#008b83}.crosshair{pointer-events:none}@media(min-width:700px){body{padding:28px}}@media(max-width:500px){body{padding:10px}section{padding:8px}}
+:root{font-family:system-ui,sans-serif;color:#17253b;background:#fff}*{box-sizing:border-box}body{margin:0;padding:20px}p{color:#526174;margin:0 0 10px}button{padding:8px 12px;border:1px solid #cad5e2;border-radius:7px;background:#fff;cursor:pointer;color:#185a8d}button[aria-pressed=true]{background:#185a8d;color:white}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#charts{display:grid;gap:12px}section{border:1px solid #dce3ec;border-radius:10px;padding:12px;min-width:0}h2{font-size:15px;margin:0 0 8px}svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}svg circle:focus{outline:none;stroke:#17253b;stroke-width:3}#detail{background:#f2f6fb;border-radius:8px;padding:12px;margin-top:12px;min-height:70px}small{color:#526174}#detail strong{color:#17253b}.status{font-size:13px;color:#526174;margin-bottom:0}.crosshair{pointer-events:none}@media(min-width:700px){body{padding:28px}}@media(max-width:500px){body{padding:10px}section{padding:8px}}
 </style></head><body>
-<p>1–2 month U.S. equity outlook compared with the S&amp;P 500 cash index. Confidence describes conviction, not a probability of market movement. SPX daily closes and intraday snapshots are aligned by actual observation time, not report or retrieval time.</p>
+<p>1–2 month U.S. equity outlook compared with the S&amp;P 500 cash index. Confidence describes conviction, not a probability of market movement. SPX prices are aligned by actual observation time, not report or retrieval time. Lines connect verified observations.</p>
 <div id="filters" role="group" aria-label="History period"></div>
 <div id="charts">
-<section><h2>S&amp;P 500 (SPX) · Cash Index</h2><p class="status" id="spx-status"></p><div class="legend"><span><i class="swatch"></i>Daily close</span><span id="intraday-legend"><i class="swatch intraday"></i>Intraday snapshot</span></div><svg id="spx" viewBox="0 0 760 190" role="img" aria-label="S&amp;P 500 cash-index daily closes and regular-session snapshots"></svg></section>
+<section><h2>S&amp;P 500 (SPX) · Cash Index</h2><p class="status" id="spx-status"></p><svg id="spx" viewBox="0 0 760 190" role="img" aria-label="S&amp;P 500 cash-index price observations"></svg></section>
 <section><h2>Market Direction</h2><svg id="direction" viewBox="0 0 760 190" role="img" aria-label="Historical bullish, neutral, and bearish market outlook"></svg></section>
 <section><h2>Thesis Confidence</h2><svg id="confidence" viewBox="0 0 760 190" role="img" aria-label="Historical six-level qualitative confidence"></svg></section>
 </div>
@@ -49,9 +49,12 @@ const closes=(spx.points||[]).map(p=>({...p,kind:'daily_close'})).sort((a,b)=>ti
 const snapshots=(spx.intraday_points||[]).map(p=>({...p,kind:'intraday'})).sort((a,b)=>time(a)-time(b));
 const prices=[...closes,...snapshots].sort((a,b)=>time(a)-time(b));
 const etDay=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+// A missing completed cash session breaks the line at the next known session,
+// not between that session's intraday observations and its verified close.
+const gapDays=new Set(closes.filter(p=>p.break_before).map(p=>etDay(time(p))));
 const names={'VERY_LOW':'Very Low','LOW':'Low','MODERATE_LOW':'Moderate–Low','MODERATE':'Moderate','MODERATE_HIGH':'Moderate–High','HIGH':'High'};
 const colors={BEARISH:'#b94747',NEUTRAL:'#66758c',BULLISH:'#168453'};
-const pxColor='#6747ad',intraColor='#008b83',confColor='#216e91';
+const pxColor='#6747ad',confColor='#216e91';
 const periods=[['1D',1],['5D',5],['1M',30],['3M',90],['All',Infinity]];
 const svgs=['spx','direction','confidence'].map(id=>document.getElementById(id));
 const NS='http://www.w3.org/2000/svg',top=25,bottom=151;
@@ -71,7 +74,7 @@ function show(t){
   // Do not treat a previous day's non-closing quote as the next day's close.
   const quote=lastIntra&&etDay(time(lastIntra))===etDay(t)&&(!lastClose||time(lastIntra)>time(lastClose))?lastIntra:lastClose;
   const body=document.createElement('div');body.textContent=outlook?outlook.direction+' · '+names[outlook.confidence]+' confidence · '+outlook.type.replaceAll('_',' ')+(time(outlook)===t?'':' · earlier outlook'):'No earlier outlook available.';if(outlook&&time(outlook)!==t)body.title=formatTime(time(outlook));el.append(body);
-  const price=document.createElement('div');price.textContent=quote?'SPX '+quote.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' · '+(quote.kind==='intraday'?(time(quote)===t?'intraday snapshot':'last intraday snapshot'):time(quote)===t?'close':'last close'):'SPX: no verified cash-index observation available at this timestamp.';if(quote&&time(quote)!==t)price.title=formatTime(time(quote));el.append(price);
+  const price=document.createElement('div');price.textContent=quote?'SPX '+quote.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'SPX: no verified cash-index observation available at this timestamp.';if(quote&&time(quote)!==t)price.title=formatTime(time(quote));el.append(price);
   for(const svg of svgs){svg.querySelectorAll('.crosshair').forEach(n=>n.remove());if(svg.style.display!=='none')node(svg,'line',{class:'crosshair',x1:projectX(t),x2:projectX(t),y1:top,y2:bottom,stroke:'#8c9bb0','stroke-dasharray':'3 3','stroke-width':1.5});}
   resizeFrame();
 }
@@ -94,21 +97,22 @@ function draw(){
   projectX=t=>left+(right-left)*(t-chartMin)/(chartMax-chartMin);
   const pts=history.filter(p=>time(p)>=chartMin&&time(p)<=chartMax);
   const px=prices.filter(p=>time(p)>=chartMin&&time(p)<=chartMax);
-  const closeWindow=px.filter(p=>p.kind==='daily_close');
-  const intraWindow=px.filter(p=>p.kind==='intraday');
   const [ps,d,c]=svgs;
   const status=document.getElementById('spx-status');
-  status.textContent=(spx.status==='partial'?'Some daily closes are unavailable. ':spx.status==='unavailable'?'Daily closes are currently unavailable. ':'')+(spx.source||'SPX')+(snapshots.length?' · Intraday points use actual quote times.':' · Intraday points appear as new reports supply them.');
-  document.getElementById('intraday-legend').hidden=!snapshots.length;
+  status.textContent=(spx.status==='partial'?'Some daily closes are unavailable. ':spx.status==='unavailable'?'Daily closes are currently unavailable. ':'')+(spx.source||'SPX')+' · Prices use actual quote times.';
   ps.style.display=px.length?'block':'none';
   if(!px.length&&spx.status==='ready')status.textContent='No SPX cash-index observation within this period. Select a longer range.';
   if(px.length){
     const lo=Math.min(...px.map(p=>p.price)),hi=Math.max(...px.map(p=>p.price)),pad=Math.max((hi-lo)*0.1,hi*0.001,1);
     const min=lo-pad,max=hi+pad,y=v=>bottom-(bottom-top)*(v-min)/(max-min);
     axis(ps,[0,1,2,3].map(i=>{const v=min+(max-min)*i/3;return [v.toLocaleString('en-US',{maximumFractionDigits:0}),y(v)];}));
-    for(let i=1;i<closeWindow.length;i++)if(!closeWindow[i].break_before)node(ps,'line',{x1:projectX(time(closeWindow[i-1])),y1:y(closeWindow[i-1].price),x2:projectX(time(closeWindow[i])),y2:y(closeWindow[i].price),stroke:pxColor,'stroke-width':2});
-    for(let i=1;i<intraWindow.length;i++)if(etDay(time(intraWindow[i-1]))===etDay(time(intraWindow[i])))node(ps,'line',{x1:projectX(time(intraWindow[i-1])),y1:y(intraWindow[i-1].price),x2:projectX(time(intraWindow[i])),y2:y(intraWindow[i].price),stroke:intraColor,'stroke-width':1.5,'stroke-dasharray':'3 2'});
-    for(const p of px)point(ps,p,y(p.price),p.kind==='intraday'?intraColor:pxColor,'SPX '+p.kind.replace('_',' ')+' '+p.price+' '+formatTime(time(p)),px.length>drawWidth/10?2.5:4.5);
+    // Draw one chronological series of actual prices, retaining known gaps.
+    for(let i=1;i<px.length;i++){
+      const a=px[i-1],b=px[i];
+      if(etDay(time(a))!==etDay(time(b))&&gapDays.has(etDay(time(b))))continue;
+      node(ps,'line',{class:'spx-segment',x1:projectX(time(a)),y1:y(a.price),x2:projectX(time(b)),y2:y(b.price),stroke:pxColor,'stroke-width':2});
+    }
+    for(const p of px)point(ps,p,y(p.price),pxColor,'SPX '+p.price+' '+formatTime(time(p)),px.length>drawWidth/10?2.5:4.5);
   }
   const yDir=p=>({BULLISH:35,NEUTRAL:90,BEARISH:145})[p.direction];
   const yConf=p=>bottom-(p.confidence_level-1)*(bottom-top)/5;
